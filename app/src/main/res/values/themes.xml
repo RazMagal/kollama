@@ -1,0 +1,7 @@
+<resources>
+    <!-- Activity host theme. The Compose UI uses MaterialTheme; this only needs to be a
+         valid NoActionBar app theme, so we base it on AppCompat (already a dependency). -->
+    <style name="Theme.KoLlama" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@android:color/white</item>
+    </style>
+</resources>

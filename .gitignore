@@ -1,0 +1,14 @@
+*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# The bundled inference binary is large and built by CI / scripts/build-llama-server.sh.
+# Keep it out of git; place it at app/src/main/jniLibs/arm64-v8a/libllamaserver.so before building.
+app/src/main/jniLibs/**/*.so
