@@ -53,5 +53,12 @@ fi
 
 # Android only extracts & marks executable files named lib*.so from jniLibs.
 cp "$BIN" "$DEST/libllamaserver.so"
+
+# Strip symbols — a Release static llama-server keeps a large symbol/debug table
+# (100+ MB). Stripping shrinks it by ~5-10x, shrinking the APK and on-device footprint.
+STRIP="$(ls "$NDK"/toolchains/llvm/prebuilt/*/bin/llvm-strip 2>/dev/null | head -n1)"
+if [[ -n "$STRIP" ]]; then
+  "$STRIP" "$DEST/libllamaserver.so" || echo "WARN: strip failed, shipping unstripped binary"
+fi
 echo "OK: installed $(du -h "$DEST/libllamaserver.so" | cut -f1) -> $DEST/libllamaserver.so"
 echo "Now build the app:  ./gradlew assembleDebug"
