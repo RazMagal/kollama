@@ -38,10 +38,15 @@ manages its lifecycle from a foreground service. Less native code, more reliabil
 
 ## Status
 
-⚠️ **Early scaffold.** The app code is complete and self-contained, but the APK only
-functions once the native `llama-server` binary is built and bundled (it is intentionally not
-in git). It has not yet been run on-device. Build + test steps are in
-[docs/BUILD.md](docs/BUILD.md); contributions/testing welcome.
+✅ **Working on real hardware.** Verified end-to-end on an Onyx Boox: the bundled
+`llama-server` starts from the foreground service, reports healthy (`/health` → `{"status":"ok"}`),
+and streams OpenAI-compatible responses into KOReader's Assistant plugin — fully offline. CI
+(GitHub Actions) cross-compiles the arm64 binary and produces a ~14 MB debug APK.
+
+Early days otherwise: it's a v0.1. The APK only functions once the native `llama-server`
+binary is built and bundled (intentionally not in git — see [docs/BUILD.md](docs/BUILD.md)).
+Tiny models (0.5–1.5B) are what fit e-ink RAM, so answer quality is modest;
+Qwen2.5-1.5B is a good balance. Contributions/testing welcome.
 
 ## Build (short version)
 
