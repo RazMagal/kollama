@@ -48,7 +48,19 @@ binary is built and bundled (intentionally not in git — see [docs/BUILD.md](do
 Tiny models (0.5–1.5B) are what fit e-ink RAM, so answer quality is modest;
 Qwen2.5-1.5B is a good balance. Contributions/testing welcome.
 
-## Build (short version)
+## Install (easy)
+
+1. **Download the APK** from the [latest release](https://github.com/RazMagal/kollama/releases/latest).
+2. **Sideload it** onto your Boox (copy over and tap it, or `adb install kollama-*.apk`).
+   You may need to allow "install unknown apps" / turn off "Verify apps over USB" once.
+3. Open KoLlama → **download a model** (Qwen2.5-1.5B is the recommended starting point) →
+   tap **Start server**.
+4. Point KOReader at it — see the one-page [install guide](https://github.com/RazMagal/koassistant/blob/main/INSTALL.md).
+
+No release yet? See **Build from source** below, or the
+[Termux route](https://github.com/RazMagal/koassistant/blob/main/docs/OFFLINE_MODELS.md) which needs no APK.
+
+## Build from source
 
 ```bash
 # 1. Build the arm64 inference binary (needs Android NDK r26+)
@@ -59,7 +71,9 @@ ANDROID_NDK_HOME=/path/to/ndk ./scripts/build-llama-server.sh
 #   -> app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Or push to GitHub and let [the CI workflow](.github/workflows/build.yml) build both for you.
+Or push to GitHub and let CI build it: [`build.yml`](.github/workflows/build.yml) produces a
+debug APK on every push, and [`release.yml`](.github/workflows/release.yml) publishes a
+downloadable APK to a GitHub Release when you push a `v*` tag (`git tag v0.1.0 && git push origin v0.1.0`).
 Full details, sideloading, and Boox keep-alive tips: [docs/BUILD.md](docs/BUILD.md).
 
 ## Using it with KOReader

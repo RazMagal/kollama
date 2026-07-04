@@ -26,6 +26,26 @@ android {
         buildConfig = true
     }
 
+    // Release signing. The keystore is NEVER committed — CI reconstructs it from a
+    // repo secret (see .github/workflows/release.yml) and passes its path + passwords
+    // through these env vars. When the env vars are absent (local dev, or a repo with
+    // no signing secret configured yet) the release build simply stays unsigned and CI
+    // falls back to shipping the debug-signed APK, so nothing breaks.
+    val releaseKeystore = System.getenv("KEYSTORE_FILE")
+    val hasReleaseKeystore = !releaseKeystore.isNullOrBlank() && file(releaseKeystore).exists()
+
+    signingConfigs {
+        create("release") {
+            if (hasReleaseKeystore) {
+                storeFile = file(releaseKeystore!!)
+                storeType = "PKCS12"
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -33,6 +53,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            if (hasReleaseKeystore) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
