@@ -107,6 +107,11 @@ jobs:
           else
             sig_note="Debug-signed build (no release key configured yet). Installs fine; to update over it you may need to uninstall first."
           fi
+          # Re-runs of the workflow must not fail on an existing release: just refresh the APK.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "${{ steps.apk.outputs.path }}" --clobber
+            exit 0
+          fi
           gh release create "$GITHUB_REF_NAME" "${{ steps.apk.outputs.path }}" \
             --title "KoLlama $GITHUB_REF_NAME" \
             --notes "Offline LLM server for KOReader on Android e-ink (Onyx Boox).

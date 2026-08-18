@@ -29,7 +29,13 @@ if [[ ! -d "$WORK/llama.cpp" ]]; then
 fi
 cd "$WORK/llama.cpp"
 git fetch --all --tags --quiet || true
-git checkout "$REF"
+# If REF is a remote branch, reset the local branch onto it so re-runs with an existing
+# clone actually pick up new upstream commits; tags/commits are checked out directly.
+if git rev-parse --verify --quiet "refs/remotes/origin/$REF" >/dev/null; then
+  git checkout --force -B "$REF" "origin/$REF"
+else
+  git checkout --force "$REF"
+fi
 
 cmake -B build-android \
   -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
