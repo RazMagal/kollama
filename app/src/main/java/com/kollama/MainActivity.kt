@@ -42,6 +42,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -79,9 +80,13 @@ private fun KoLlamaScreen() {
     val binaryPresent = remember { LlamaServer.binaryPresent(context) }
 
     var installed by remember { mutableStateOf(repo.installed().map { it.name }) }
-    var selected by remember { mutableStateOf(prefs.selectedModel ?: installed.firstOrNull()) }
+    var selected by remember {
+        // The persisted selection may point at a model that was since deleted.
+        mutableStateOf(prefs.selectedModel?.takeIf { name -> repo.isInstalled(name) } ?: installed.firstOrNull())
+    }
     val port = remember { mutableStateOf(prefs.port) }
     val progress = remember { mutableStateMapOf<String, Float>() }
+    var downloadError by remember { mutableStateOf<String?>(null) }
 
     fun refresh() {
         installed = repo.installed().map { it.name }
@@ -165,6 +170,13 @@ private fun KoLlamaScreen() {
         // ---- Downloadable catalog ----
         HorizontalDivider()
         Text("Download a model", style = MaterialTheme.typography.titleMedium)
+        downloadError?.let {
+            Text(
+                it,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
         ModelCatalog.recommended.forEach { model ->
             val isInstalled = model.fileName in installed
             val p = progress[model.fileName]
@@ -182,6 +194,7 @@ private fun KoLlamaScreen() {
                             modifier = Modifier.fillMaxWidth(),
                         )
                         else -> OutlinedButton(onClick = {
+                            downloadError = null
                             progress[model.fileName] = 0f
                             scope.launch {
                                 try {
@@ -190,8 +203,13 @@ private fun KoLlamaScreen() {
                                     }
                                     progress.remove(model.fileName)
                                     refresh()
+                                } catch (e: CancellationException) {
+                                    progress.remove(model.fileName)
+                                    throw e
                                 } catch (e: Exception) {
                                     progress.remove(model.fileName)
+                                    downloadError =
+                                        "Download failed (${model.name}): ${e.message ?: e.javaClass.simpleName}"
                                 }
                             }
                         }) { Text("Download") }

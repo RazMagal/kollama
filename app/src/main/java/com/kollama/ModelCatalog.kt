@@ -12,7 +12,8 @@ data class ModelInfo(
 /**
  * Curated small instruct models that run acceptably on Boox-class CPUs.
  * All are Q4_K_M GGUF. URLs point at Hugging Face `resolve/main` direct downloads;
- * update them if a repo moves. Users can also add a custom URL in the UI.
+ * update them if a repo moves. (Custom URLs / importing existing GGUFs is on the
+ * roadmap — see ROADMAP.md "Better model management".)
  */
 object ModelCatalog {
     val recommended = listOf(

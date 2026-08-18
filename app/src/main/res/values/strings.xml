@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">KoLlama</string>
     <string name="notif_title">KoLlama server</string>
+    <string name="notif_channel_name">KoLlama server</string>
     <string name="stop">Stop</string>
 </resources>

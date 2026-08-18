@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.concurrent.TimeUnit
 
 /**
  * Owns the bundled `llama-server` child process.
@@ -79,6 +80,22 @@ object LlamaServer {
                 } catch (_: Exception) {
                 }
             }.apply { isDaemon = true }.start()
+
+            // Log sniffing above fires when the HTTP layer is up; /health only returns 200
+            // once the model is actually loaded, so poll it for the authoritative signal.
+            Thread {
+                while (p.isAlive) {
+                    if (health(port)) {
+                        _status.value = "Running · 127.0.0.1:$port"
+                        break
+                    }
+                    try {
+                        Thread.sleep(1000)
+                    } catch (_: InterruptedException) {
+                        break
+                    }
+                }
+            }.apply { isDaemon = true }.start()
         } catch (e: Exception) {
             Log.w(TAG, "Failed to start server: ${e.message}")
             _status.value = "Failed to start: ${e.message}"
@@ -87,10 +104,23 @@ object LlamaServer {
     }
 
     fun stop() {
-        process?.let { if (it.isAlive) it.destroy() }
+        val p = process
         process = null
         _running.value = false
+        if (p == null) return // nothing was launched — keep any failure status visible
         _status.value = "Stopped"
+        // SIGTERM, then SIGKILL if the server doesn't exit — off-thread so callers
+        // (service main thread) never block on a hung process.
+        Thread {
+            try {
+                p.destroy()
+                if (!p.waitFor(3, TimeUnit.SECONDS)) {
+                    p.destroyForcibly()
+                    p.waitFor(2, TimeUnit.SECONDS)
+                }
+            } catch (_: InterruptedException) {
+            }
+        }.apply { isDaemon = true }.start()
     }
 
     /** Blocking health probe (llama-server returns 200 on /health once the model is ready). */
