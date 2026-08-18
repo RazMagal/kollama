@@ -30,8 +30,8 @@ manages its lifecycle from a foreground service. Less native code, more reliabil
 
 ## What it does
 
-- **Model manager** — download a curated small GGUF (Qwen2.5-1.5B, Llama-3.2-1B, …) or keep
-  your own in the app's storage.
+- **Model manager** — download a curated small GGUF (Qwen2.5-1.5B, Llama-3.2-1B, …) in-app.
+  (Importing your own GGUF / custom URLs is on the [roadmap](ROADMAP.md).)
 - **One-tap start/stop** of the local server, kept alive by a foreground service + wake lock
   (important on Boox, which aggressively kills background apps).
 - **Loopback only** — the server binds to `127.0.0.1`; nothing is exposed to the network.

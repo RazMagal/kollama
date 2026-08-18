@@ -38,7 +38,9 @@ self-contained file with no companion `.so`s to resolve.
 
 ## Models
 Curated Q4_K_M GGUF models sized for Boox-class CPUs (`ModelCatalog.kt`), stored in
-`filesDir/models`. Users can add their own. Recommended default: Qwen2.5-1.5B-Instruct.
+`filesDir/models`. Importing user-supplied GGUFs is on the roadmap (the dir is app-private,
+so there's no way to drop one in without adb today). Recommended default:
+Qwen2.5-1.5B-Instruct.
 
 ## What KOReader sees
 Exactly an OpenAI endpoint: `POST http://127.0.0.1:8080/v1/chat/completions`. The plugin's

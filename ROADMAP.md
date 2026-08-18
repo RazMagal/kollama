@@ -14,7 +14,7 @@ focused change set, kept green in CI, and verified on-device where relevant.
 - [ ] **Better model management.** Larger catalog, custom Hugging Face URL, import an existing GGUF already on the device, download resume, and storage/space display.
 - [ ] **Status & diagnostics.** Show load state, tokens/sec, and memory use; add a "Test" button that hits `/health` plus a sample completion so users can confirm the server before opening KOReader.
 - [ ] **Reproducible builds — pin llama.cpp.** Build from a tagged llama.cpp release in CI instead of `master`, so the bundled binary is deterministic and won't break when upstream renames the target.
-- [ ] **Signed release APK + GitHub Release.** Automate a signed release build and attach the APK to a GitHub Release for a stable, one-tap download link (no local toolchain needed).
+- [ ] **Signed release APK + GitHub Release.** Automate a signed release build and attach the APK to a GitHub Release for a stable, one-tap download link (no local toolchain needed). _Partially done: `release.yml` already publishes an APK to a GitHub Release on every `v*` tag; it's debug-signed until the release keystore secrets are configured in the repo._
 - [ ] **Shrink the binary further.** Trim unused ggml backends, evaluate LTO, and measure size vs. speed to get the APK well under its current ~14 MB.
 
 ## Exit criteria

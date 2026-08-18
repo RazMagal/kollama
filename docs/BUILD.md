@@ -61,6 +61,10 @@ Onyx firmware kills background apps. To keep the server running while you read:
 APK as an artifact. Trigger it via **Actions → Build APK → Run workflow**, or on push to
 `main`.
 
+`.github/workflows/release.yml` publishes an installable APK to a GitHub Release when you
+push a `v*` tag (`git tag v0.1.0 && git push origin v0.1.0`) — signed with the project key if
+the `KEYSTORE_*` secrets are configured, debug-signed otherwise.
+
 ## Troubleshooting
 - **"Server binary missing" in the app** → Step 1 didn't produce
   `app/src/main/jniLibs/arm64-v8a/libllamaserver.so`. Re-run the build script and rebuild.
